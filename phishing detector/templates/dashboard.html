@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Phishing Dashboard</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+    <div class="container">
+        <h1>Phishing Risk Dashboard</h1>
+        {% if reports %}
+            <canvas id="riskChart" width="400" height="200"></canvas>
+            <script>
+                const ctx = document.getElementById('riskChart').getContext('2d');
+                const labels = {{ reports | map(attribute='url') | list | safe }};
+                const data = {{ reports | map(attribute='score') | list | safe }};
+                const bgColors = data.map(score => score < 40 ? 'green' : score < 70 ? 'yellow' : 'red');
+
+                new Chart(ctx, {
+                    type: 'bar',
+                    data: {
+                        labels: labels,
+                        datasets: [{
+                            label: 'Risk Score',
+                            data: data,
+                            backgroundColor: bgColors
+                        }]
+                    },
+                    options: {
+                        scales: {
+                            y: { beginAtZero: true, max: 100 }
+                        }
+                    }
+                });
+            </script>
+        {% else %}
+            <p>No reports yet.</p>
+        {% endif %}
+        <a href="{{ url_for('index') }}">Back to Check URL</a>
+    </div>
+</body>
+</html>
